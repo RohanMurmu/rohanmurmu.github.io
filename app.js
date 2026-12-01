@@ -155,13 +155,14 @@ function render(){
   const sec=st.section,home=!sec&&!st.query;
   const results=entries.filter(e=>(!sec||e.section===sec)&&(!st.query||matches(e,st.query)));
   const routes=entries.filter(e=>e.section==='rides');
-  let h=`<header>${sec?'<button class="ib" id="back" aria-label="رجوع">→</button>':''}<h1>${sec?SECTIONS[sec].label:esc(CITY)}</h1><button class="ib" id="rf" ${st.loading?'disabled':''} aria-label="تحديث البيانات">⟳</button></header><main>`;
+  let h=`<header>${sec?'<button class="ib" id="back" aria-label="رجوع">→</button>':''}<h1>${sec?SECTIONS[sec].label:esc(CITY)}</h1>${sec?'':'<img class="logo" src="assets/logo.jpg" alt="شعار القرية">'}<button class="ib" id="rf" ${st.loading?'disabled':''} aria-label="تحديث البيانات">⟳</button></header><main>`;
   if(st.loading)h+='<div class="bar"></div>';
-  if(home)h+=`<div class="banner"><div class="t"><small>دليلك في مكان واحد</small><b>مدينتك أقرب إليك</b><p>دوّر على محل، اعرف خط مواصلات، أو وصل لرقم خدمة في مدينتك.</p></div><div class="ic">🗺️</div></div>`;
+  if(home)h+=`<div class="cover"><img src="assets/banner.jpg" alt="صورة ميت عفيف"></div><div class="banner"><div class="t"><small>دليلك في مكان واحد</small><b>مدينتك أقرب إليك</b><p>دوّر على محل، اعرف خط مواصلات، أو وصل لرقم خدمة في مدينتك.</p></div><div class="ic">🗺️</div></div>`;
   h+=`<input class="search" id="q" type="search" placeholder="${sec?'ابحث في '+SECTIONS[sec].label:'ابحث عن محل، خط أو خدمة'}" value="${esc(st.query)}">`;
   if(home){
-    h+='<h2>الأقسام</h2><div class="grid">'+Object.entries(SECTIONS).map(([k,s])=>`<button class="sec" data-s="${k}" style="background:${s.tint}"><span class="i">${s.icon}</span><b>${s.label}</b><span>${s.sub}</span></button>`).join('')+'</div>';
+    h+='<h2>الأقسام</h2><div class="grid">'+Object.entries(SECTIONS).map(([k,s])=>`<button class="sec" data-s="${k}"><span class="i" style="background:${s.tint}">${s.icon}</span><b>${s.label}</b><span class="sub">${s.sub}</span></button>`).join('')+'</div>';
     if(routes.length)h+=`<div class="row" style="margin-top:20px"><h2>خطوط المواصلات</h2><a data-s="rides">عرض الخطوط</a></div>`+routes.map(card).join('');
+    h+=`<div class="row" style="margin-top:20px"><h2>من قريتنا</h2></div><div class="photos"><img class="wide" src="assets/sunset.jpg" alt="غروب الشمس على حقول ميت عفيف"><img src="assets/skyline.jpg" alt="ميت عفيف والمئذنة"><img src="assets/mosque.jpg" alt="صلاة في ساحة الجامع"><img src="assets/road.jpg" alt="الطريق إلى ميت عفيف"><img src="assets/eid.jpg" alt="صلاة العيد في القرية"></div>`;
   }else{
     if(!sec)h+='<h2>نتائج البحث</h2>';
     if(!results.length)h+=`<p class="empty">${st.query?'مفيش نتائج للكلمة دي. جرّب اسم أو منطقة تانية.':'لسه مفيش بيانات متاحة في القسم ده.'}</p>`;
