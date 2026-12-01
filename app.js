@@ -3,6 +3,7 @@
 // ملف البيانات: لازم يتشارك "أي شخص معه الرابط: مشاهد".
 // أسماء الأوراق وعناوين الأعمدة (بالإنجليزي) زي ما هي في ورقة readme.
 const SHEET_ID='1GIYaWIiiyGC9xDJAvla1cJ9OkcchU_TU';
+const APP_LINK='https://is.gd/MitAfif';
 let CITY='دليل المدينة';
 const SECTIONS={
   shops:{label:'المحلات',sub:'إعلانات وعروض',icon:'🏪',tint:'#F7E9D5',tabs:['shops','المحلات','Shops']},
@@ -129,6 +130,7 @@ try{const c=localStorage.getItem('cg-city');if(c){CITY=c;document.title=c}}catch
 let st={section:null,query:'',loading:false,detail:null,installHelp:false};
 const $=document.getElementById('app');
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+async function shareApp(){const d={title:CITY,text:'دليل '+CITY+' - خدمات القرية في تطبيق واحد',url:APP_LINK};if(navigator.share){try{await navigator.share(d)}catch(_){}}else{try{await navigator.clipboard.writeText(APP_LINK);toast('اتنسخ لينك التطبيق')}catch(_){toast(APP_LINK)}}}
 async function reload(){
   st.loading=true;render();
   const d=await loadFromSheet();
@@ -163,13 +165,15 @@ function render(){
   let h=`<header>${sec?'<button class="ib" id="back" aria-label="رجوع">→</button>':''}<h1>${sec?SECTIONS[sec].label:esc(CITY)}</h1>${sec?'':'<img class="logo" src="assets/logo.jpg" alt="شعار القرية">'}<button class="ib" id="rf" ${st.loading?'disabled':''} aria-label="تحديث البيانات">⟳</button></header><main>`;
   if(st.loading)h+='<div class="bar"></div>';
   if(home)h+=`<div class="cover"><img src="assets/banner.jpg" alt="صورة ميت عفيف"></div><div class="banner"><div class="t"><small>دليلك في مكان واحد</small><b>مدينتك أقرب إليك</b><p>دوّر على محل، اعرف خط مواصلات، أو وصل لرقم خدمة في مدينتك.</p></div><div class="ic"><img src="assets/logo.jpg" alt="شعار القرية"></div></div>`;
-    if(!isStandalone()){h+=`<button class="install" id="ins">⬇️ تحميل التطبيق</button>`;if(st.installHelp)h+=`<div class="inshelp">${/iphone|ipad|ipod/i.test(navigator.userAgent)?'افتح الموقع في سفاري، دوس زر المشاركة (مربع عليه سهم لأعلى)، وبعدين اختار «إضافة إلى الشاشة الرئيسية».':'من قائمة كروم (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وبعدها هتلاقي التطبيق على موبايلك زي أي تطبيق.'}</div>`}
+    if(home&&!isStandalone()){h+=`<button class="install" id="ins">⬇️ تحميل التطبيق</button>`;if(st.installHelp)h+=`<div class="inshelp">${/iphone|ipad|ipod/i.test(navigator.userAgent)?'افتح الموقع في سفاري، دوس زر المشاركة (مربع عليه سهم لأعلى)، وبعدين اختار «إضافة إلى الشاشة الرئيسية».':'من قائمة كروم (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وبعدها هتلاقي التطبيق على موبايلك زي أي تطبيق.'}</div>`}
+  if(home)h+=`<button class="shareapp" id="sh">📤 مشاركة التطبيق</button>`;
   h+=`<input class="search" id="q" type="search" placeholder="${sec?'ابحث في '+SECTIONS[sec].label:'ابحث عن محل، خط أو خدمة'}" value="${esc(st.query)}">`;
   if(home){
     h+='<h2>الأقسام</h2><div class="grid">'+Object.entries(SECTIONS).map(([k,s])=>`<button class="sec" data-s="${k}"><span class="i" style="background:${s.tint}">${s.icon}</span><b>${s.label}</b><span class="sub">${s.sub}</span></button>`).join('')+'</div>';
     if(routes.length)h+=`<div class="row" style="margin-top:20px"><h2>خطوط المواصلات</h2><a data-s="rides">عرض الخطوط</a></div>`+routes.map(card).join('');
     h+=`<div class="row" style="margin-top:20px"><h2>من قريتنا</h2></div><div class="photos"><img class="wide" src="assets/sunset.jpg" alt="غروب الشمس على حقول ميت عفيف"><img src="assets/skyline.jpg" alt="ميت عفيف والمئذنة"><img src="assets/mosque.jpg" alt="صلاة في ساحة الجامع"><img src="assets/road.jpg" alt="الطريق إلى ميت عفيف"><img src="assets/eid.jpg" alt="صلاة العيد في القرية"></div>`;
   }else{
+    if(sec==='places')h+=`<div class="applink"><span>🔗 لينك التطبيق المختصر</span><b dir="ltr">${APP_LINK}</b><button class="btn o" id="sh2">📤 مشاركة التطبيق</button></div>`;
     if(!sec)h+='<h2>نتائج البحث</h2>';
     if(!results.length)h+=`<p class="empty">${st.query?'مفيش نتائج للكلمة دي. جرّب اسم أو منطقة تانية.':'لسه مفيش بيانات متاحة في القسم ده.'}</p>`;
     h+=results.map(card).join('');
@@ -188,6 +192,8 @@ function bind(){
   const ins=document.getElementById('ins');if(ins)ins.onclick=async()=>{
     if(deferredPrompt){try{deferredPrompt.prompt();await deferredPrompt.userChoice}catch(_){}deferredPrompt=null;render()}
     else{st.installHelp=!st.installHelp;render()}};
+  const sh=document.getElementById('sh');if(sh)sh.onclick=shareApp;
+  const sh2=document.getElementById('sh2');if(sh2)sh2.onclick=shareApp;
   const q=document.getElementById('q');if(q)q.oninput=()=>{st.query=q.value.trim();render()};
 }
 function renderDetail(e){
