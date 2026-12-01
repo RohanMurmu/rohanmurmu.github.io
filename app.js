@@ -162,7 +162,7 @@ function render(){
   const routes=entries.filter(e=>e.section==='rides');
   let h=`<header>${sec?'<button class="ib" id="back" aria-label="رجوع">→</button>':''}<h1>${sec?SECTIONS[sec].label:esc(CITY)}</h1>${sec?'':'<img class="logo" src="assets/logo.jpg" alt="شعار القرية">'}<button class="ib" id="rf" ${st.loading?'disabled':''} aria-label="تحديث البيانات">⟳</button></header><main>`;
   if(st.loading)h+='<div class="bar"></div>';
-  if(home)h+=`<div class="cover"><img src="assets/banner.jpg" alt="صورة ميت عفيف"></div><div class="banner"><div class="t"><small>دليلك في مكان واحد</small><b>مدينتك أقرب إليك</b><p>دوّر على محل، اعرف خط مواصلات، أو وصل لرقم خدمة في مدينتك.</p></div><div class="ic">🗺️</div></div>`;
+  if(home)h+=`<div class="cover"><img src="assets/banner.jpg" alt="صورة ميت عفيف"></div><div class="banner"><div class="t"><small>دليلك في مكان واحد</small><b>مدينتك أقرب إليك</b><p>دوّر على محل، اعرف خط مواصلات، أو وصل لرقم خدمة في مدينتك.</p></div><div class="ic"><img src="assets/logo.jpg" alt="شعار القرية"></div></div>`;
     if(!isStandalone()){h+=`<button class="install" id="ins">⬇️ تحميل التطبيق</button>`;if(st.installHelp)h+=`<div class="inshelp">${/iphone|ipad|ipod/i.test(navigator.userAgent)?'افتح الموقع في سفاري، دوس زر المشاركة (مربع عليه سهم لأعلى)، وبعدين اختار «إضافة إلى الشاشة الرئيسية».':'من قائمة كروم (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وبعدها هتلاقي التطبيق على موبايلك زي أي تطبيق.'}</div>`}
   h+=`<input class="search" id="q" type="search" placeholder="${sec?'ابحث في '+SECTIONS[sec].label:'ابحث عن محل، خط أو خدمة'}" value="${esc(st.query)}">`;
   if(home){
