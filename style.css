@@ -78,3 +78,24 @@ nav button.on span{background:linear-gradient(135deg,var(--navy2),var(--navy))}
 .fblink svg{flex:none}
 .walink{display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;border-radius:12px;padding:11px 12px;margin-top:8px;font-weight:700;font-size:14px;text-decoration:none}
 .walink svg{flex:none}
+.prc{display:block;width:100%;text-align:start;border:1px solid rgba(200,162,75,.45);border-radius:18px;background:linear-gradient(135deg,var(--navy2),var(--navy) 60%,#1D3E6E);color:#fff;padding:14px 16px;margin:0 0 18px;font:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(14,31,61,.22)}
+.prc small{display:block;font-size:12px;color:var(--gold2);font-weight:700;margin-bottom:6px}
+.prc .nx{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prc b{font-size:17px;font-weight:800}
+.prc .tm{font-size:19px;font-weight:900;color:var(--gold2);flex:none}
+.prc .cd{margin-top:6px;font-size:13px;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
+.aboutv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.aboutv h2{font-size:17px;margin:0 0 8px;color:var(--navy)}
+.aboutv p{margin:0 0 8px;font-size:14px;line-height:1.9;color:#33404F}
+.aboutv p:last-child{margin-bottom:0}
+.prhead{margin-bottom:14px}
+.prhead .hj{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.prhead .loc{font-size:12px;color:#5D6B7A}
+.prcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.prw{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.prw:last-child{border-bottom:0}
+.prw b{font-size:16px;color:var(--navy);font-variant-numeric:tabular-nums}
+.prw.on{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff}
+.prw.on b{color:var(--gold2)}
+.prcd{text-align:center;font-size:13px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+#updb{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:658px;margin:0 auto;display:block;z-index:60;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;border:1px solid var(--gold);border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:14px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(14,31,61,.35)}
