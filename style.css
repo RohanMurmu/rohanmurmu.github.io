@@ -99,3 +99,14 @@ nav button.on span{background:linear-gradient(135deg,var(--navy2),var(--navy))}
 .prw.on b{color:var(--gold2)}
 .prcd{text-align:center;font-size:13px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
 #updb{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:658px;margin:0 auto;display:block;z-index:60;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;border:1px solid var(--gold);border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:14px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(14,31,61,.35)}
+.dhero{position:relative;border-radius:22px;overflow:hidden;margin-bottom:12px;border:1px solid var(--line);min-height:180px;display:flex;align-items:flex-end}
+.dhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dhero .ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(14,31,61,.85),rgba(14,31,61,.15) 60%,transparent)}
+.dhero .ph{display:none;position:absolute;inset:0;bottom:64px;align-items:center;justify-content:center;font-size:54px}
+.dhero .cap{position:relative;z-index:2;padding:16px;width:100%}
+.dhero .cap h3{font-size:21px;margin:0;color:#fff}
+.dhero .cap p{margin:6px 0 0;font-size:13px;line-height:1.7;color:rgba(255,255,255,.92);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dhero.noimg .ov{display:none}
+.dhero.noimg .ph{display:flex}
+.dhero.noimg .cap h3{color:var(--navy)}
+.dhero.noimg .cap p{color:#4A5A6E}
