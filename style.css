@@ -70,3 +70,9 @@ nav button.on{font-weight:800;color:var(--navy)}
 nav button.on span{background:linear-gradient(135deg,var(--navy2),var(--navy))}
 #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--navy2);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.show{opacity:1}
+
+.shareRow{display:flex;gap:10px;margin:-6px 0 18px}
+.shareRow .shareapp{flex:1;margin:0}
+.fbbtn{display:flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 18px;border-radius:23px;background:#1877F2;color:#fff;font:inherit;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer;box-shadow:0 4px 12px rgba(24,119,242,.3)}
+.fblink{display:flex;align-items:center;justify-content:center;gap:8px;background:#1877F2;color:#fff;border-radius:12px;padding:11px 12px;margin-top:8px;font-weight:700;font-size:14px;text-decoration:none}
+.fblink svg{flex:none}
