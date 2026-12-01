@@ -1,0 +1,200 @@
+'use strict';
+// ====== الإعدادات ======
+// ملف البيانات: لازم يتشارك "أي شخص معه الرابط: مشاهد".
+// أسماء الأوراق وعناوين الأعمدة (بالإنجليزي) زي ما هي في ورقة readme.
+const SHEET_ID='1GIYaWIiiyGC9xDJAvla1cJ9OkcchU_TU';
+let CITY='دليل المدينة';
+const SECTIONS={
+  shops:{label:'المحلات',sub:'إعلانات وعروض',icon:'🏪',tint:'#F7E9D5',tabs:['shops','المحلات','Shops']},
+  rides:{label:'المواصلات',sub:'السائقين والخطوط',icon:'🚌',tint:'#DCECE6',tabs:['lines','المواصلات','Rides','Transport']},
+  tukTuks:{label:'التوك توك',sub:'السائقين والأجرة',icon:'🛺',tint:'#F6EED4',tabs:['tuktuk','التوك توك','TukTuks','Tuk Tuks']},
+  services:{label:'خدمات المدينة',sub:'الجهات وأرقامها',icon:'🛎️',tint:'#DEEAF1',tabs:['services','خدمات المدينة','Services']},
+  contacts:{label:'أرقام مهمة',sub:'أشخاص للتواصل',icon:'📇',tint:'#F3E4E3',tabs:['contacts','أرقام مهمة','Contacts']},
+  places:{label:'عن المدينة',sub:'نبذة وأماكن معروفة',icon:'📍',tint:'#E7E7F2',tabs:['places','عن المدينة','Places']}
+};
+const ABOUT_TABS=['about','About'];
+const BUNDLED=[
+  {section:'services',title:'الإسعاف',description:'بلاغات الطوارئ الطبية.',phone:'123'},
+  {section:'services',title:'شرطة النجدة',description:'بلاغات الطوارئ للشرطة.',phone:'122'},
+  {section:'services',title:'المطافئ',description:'بلاغات الحرائق.',phone:'180'}
+];
+const ALIASES={
+  title:['title','name','line_name','driver_name','الاسم','العنوان','اسم المحل','المحل','الجهة'],
+  description:['description','details','الوصف','التفاصيل','نبذة','ملاحظات'],
+  location:['location','address','area','الموقع','العنوان التفصيلي','المكان','المنطقة'],
+  from:['from','من'],
+  to:['to','إلى','الي','الى'],
+  time_from:['time_from','من الساعة'],
+  time_to:['time_to','حتى','الى الساعة','إلى الساعة'],
+  route:['route','line','الخط','خط السير','المسار'],
+  driver:['driver','driver_name','السائق','اسم السائق'],
+  fare:['fare','price','الأجرة','الاجرة','السعر'],
+  phone:['phone','mobile','tel','الهاتف','التليفون','الموبايل','رقم الهاتف','رقم التليفون','رقم'],
+  whatsapp:['whatsapp','واتساب','الواتساب','واتس'],
+  active:['active','enabled','نشط','فعال','مفعل'],
+  tag:['category','type','role','التصنيف','النوع','الدور','الوظيفة'],
+  hours:['hours','المواعيد','ساعات العمل'],
+  featured:['featured','مميز'],
+  order:['order','الترتيب'],
+  section:['section','القسم']
+};
+// ====== أدوات ======
+const norm=s=>String(s||'').toLowerCase().trim().replace(/[أإآٱ]/g,'ا').replace(/[ىی]/g,'ي').replace(/ة/g,'ه').replace(/[ـ\u064B-\u065F]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseCsv(t){const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===','){row.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';rows.push(row);row=[]}
+    else c+=ch}
+  if(c||row.length){row.push(c);rows.push(row)}
+  return rows}
+function sectionFromText(v){const n=norm(v);
+  for(const [k,s] of Object.entries(SECTIONS)){if(norm(s.label)===n||k.toLowerCase()===n)return k}
+  for(const [k,s] of Object.entries(SECTIONS)){if(s.tabs.some(x=>norm(x)===n))return k}
+  return null}
+function entriesFromCsv(csv,def){
+  const rows=parseCsv(csv);if(rows.length<2)return[];
+  const header=rows[0].map(norm);
+  const cols={};
+  for(const k in ALIASES){cols[k]=null;for(const a of ALIASES[k]){const i=header.indexOf(norm(a));if(i>=0){cols[k]=i;break}}}
+  const cell=(r,k)=>{const i=cols[k];if(i==null||i>=r.length)return undefined;const v=r[i].trim();return v||undefined};
+  const out=[];
+  rows.slice(1).forEach((r,idx)=>{
+    const title=cell(r,'title');if(!title)return;
+    if(title.includes('(مثال)'))return; // سطر المثال الأصفر
+    const act=cell(r,'active');
+    if(act&&['false','no','لا','0','غير نشط','مخفي'].includes(act.toLowerCase()))return;
+    const st=cell(r,'section');
+    const section=(st&&sectionFromText(st))||def;if(!section)return;
+    const from=cell(r,'from'),to=cell(r,'to'),tf=cell(r,'time_from'),tt=cell(r,'time_to');
+    let route=cell(r,'route');
+    if(!route&&(from||to))route=(from&&to)?('من '+from+' إلى '+to):(from||to);
+    let description=cell(r,'description')||cell(r,'tag')||'';
+    const hours=cell(r,'hours');
+    if(hours)description=description?(description+' • '+hours):('المواعيد: '+hours);
+    if(tf||tt){const times=(tf&&tt)?('من '+tf+' إلى '+tt):(tf||tt);description=description?(description+' • المواعيد: '+times):('المواعيد: '+times)}
+    const featured=String(cell(r,'featured')||'').toLowerCase()==='yes';
+    const orderRaw=parseFloat(cell(r,'order'));
+    const driver=cell(r,'driver');
+    out.push({section,title,description,location:cell(r,'location'),route,driver:driver===title?undefined:driver,fare:cell(r,'fare'),phone:cell(r,'phone'),whatsapp:cell(r,'whatsapp'),_f:featured,_o:isNaN(orderRaw)?null:orderRaw,_i:idx});
+  });
+  out.sort((a,b)=>{
+    if(a._f!==b._f)return a._f?-1:1;
+    if(a._o!=null&&b._o!=null&&a._o!==b._o)return a._o-b._o;
+    if(a._o!=null&&b._o==null)return -1;
+    if(a._o==null&&b._o!=null)return 1;
+    return a._i-b._i;
+  });
+  out.forEach(e=>{delete e._f;delete e._o;delete e._i});
+  return out}
+function aboutFromCsv(csv){
+  const rows=parseCsv(csv);let city,intro;
+  for(const r of rows){if(r.length<2)continue;
+    const k=norm(r[0]),v=String(r[1]||'').trim();if(!v)continue;
+    if(k===norm('city_name'))city=v;
+    if(k===norm('intro'))intro=v}
+  return{city,intro}}
+async function fetchTab(tab){
+  const url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(tab);
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),15000);
+    const res=await fetch(url,{signal:ctl.signal});clearTimeout(t);
+    if(!res.ok)return null;
+    const body=await res.text();
+    if(body.trimStart().startsWith('<'))return null;
+    return body}catch(e){return null}}
+async function loadFromSheet(){
+  const loaded=[];
+  for(const [k,s] of Object.entries(SECTIONS)){
+    for(const name of s.tabs){const csv=await fetchTab(name);if(csv==null)continue;loaded.push(...entriesFromCsv(csv,k));break}
+  }
+  if(!loaded.length)return null;
+  for(const name of ABOUT_TABS){
+    const csv=await fetchTab(name);if(csv==null)continue;
+    const a=aboutFromCsv(csv);
+    if(a.city){CITY=a.city;document.title=a.city}
+    if(a.intro){const i=loaded.findIndex(e=>e.section==='places');loaded.splice(i<0?loaded.length:i,0,{section:'places',title:'نبذة عن المدينة',description:a.intro})}
+    break;
+  }
+  return loaded}
+function matches(e,text){
+  const f=[e.title,e.description,e.location,e.route,e.driver,e.fare,e.phone,e.whatsapp,SECTIONS[e.section].label].filter(Boolean).join(' ');
+  const hay=norm(f);return norm(text).split(/\s+/).every(w=>hay.includes(w))}
+// ====== الحالة ======
+let entries=BUNDLED;
+try{const c=JSON.parse(localStorage.getItem('cg-data')||'null');if(Array.isArray(c)&&c.length)entries=c}catch(e){}
+try{const c=localStorage.getItem('cg-city');if(c){CITY=c;document.title=c}}catch(e){}
+let st={section:null,query:'',loading:false,detail:null};
+const $=document.getElementById('app');
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+async function reload(){
+  st.loading=true;render();
+  const d=await loadFromSheet();
+  if(d){entries=d;try{localStorage.setItem('cg-data',JSON.stringify(d));localStorage.setItem('cg-city',CITY)}catch(e){}}
+  else toast('تعذّر تحديث البيانات، بنعرض آخر نسخة محفوظة');
+  st.loading=false;render()}
+function go(section,push=true){
+  st.section=section;st.query='';st.detail=null;
+  if(push)history.pushState({s:section,d:null},'');
+  render();window.scrollTo(0,0)}
+function openDetail(i){st.detail=i;history.pushState({s:st.section,d:i},'');render();window.scrollTo(0,0)}
+window.addEventListener('popstate',e=>{const s=e.state||{s:null,d:null};st.section=s.s;st.detail=s.d;st.query='';render()});
+history.replaceState({s:null,d:null},'');
+// ====== العرض ======
+function card(e){const i=entries.indexOf(e);const S=SECTIONS[e.section];
+  return `<div class="card" data-d="${i}"><div class="ci">${S.icon}</div><div class="tx"><b>${esc(e.title)}</b><small>${esc(e.route||e.location||S.label)}</small></div><div class="ch">‹</div></div>`}
+function infoRow(icon,label,val,ph){return `<div class="info"><span class="i">${icon}</span><div><small>${label}</small><div class="${ph?'ph':''}">${esc(val)}</div></div></div>`}
+function nav(){
+  const sel=st.section==='rides'||st.section==='tukTuks'?1:st.section==='contacts'?2:st.section==='places'?3:0;
+  const t=[['🏠','الرئيسية',null],['🚌','المواصلات','rides'],['📞','أرقام مهمة','contacts'],['📍','عن المدينة','places']];
+  return `<nav><div class="in">${t.map((x,i)=>`<button class="${i===sel?'on':''}" data-n="${x[2]||''}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div></nav>`}
+function render(){
+  if(st.detail!=null&&entries[st.detail]){return renderDetail(entries[st.detail])}
+  const sec=st.section,home=!sec&&!st.query;
+  const results=entries.filter(e=>(!sec||e.section===sec)&&(!st.query||matches(e,st.query)));
+  const routes=entries.filter(e=>e.section==='rides');
+  let h=`<header>${sec?'<button class="ib" id="back" aria-label="رجوع">→</button>':''}<h1>${sec?SECTIONS[sec].label:esc(CITY)}</h1><button class="ib" id="rf" ${st.loading?'disabled':''} aria-label="تحديث البيانات">⟳</button></header><main>`;
+  if(st.loading)h+='<div class="bar"></div>';
+  if(home)h+=`<div class="banner"><div class="t"><small>دليلك في مكان واحد</small><b>مدينتك أقرب إليك</b><p>دوّر على محل، اعرف خط مواصلات، أو وصل لرقم خدمة في مدينتك.</p></div><div class="ic">🗺️</div></div>`;
+  h+=`<input class="search" id="q" type="search" placeholder="${sec?'ابحث في '+SECTIONS[sec].label:'ابحث عن محل، خط أو خدمة'}" value="${esc(st.query)}">`;
+  if(home){
+    h+='<h2>الأقسام</h2><div class="grid">'+Object.entries(SECTIONS).map(([k,s])=>`<button class="sec" data-s="${k}" style="background:${s.tint}"><span class="i">${s.icon}</span><b>${s.label}</b><span>${s.sub}</span></button>`).join('')+'</div>';
+    if(routes.length)h+=`<div class="row" style="margin-top:20px"><h2>خطوط المواصلات</h2><a data-s="rides">عرض الخطوط</a></div>`+routes.map(card).join('');
+  }else{
+    if(!sec)h+='<h2>نتائج البحث</h2>';
+    if(!results.length)h+=`<p class="empty">${st.query?'مفيش نتائج للكلمة دي. جرّب اسم أو منطقة تانية.':'لسه مفيش بيانات متاحة في القسم ده.'}</p>`;
+    h+=results.map(card).join('');
+  }
+  h+='</main>'+nav();
+  const focus=document.activeElement&&document.activeElement.id==='q';
+  $.innerHTML=h;
+  bind();
+  if(focus){const q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+function bind(){
+  $.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>go(b.dataset.s));
+  $.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>go(b.dataset.n||null));
+  $.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>openDetail(+b.dataset.d));
+  const bk=document.getElementById('back');if(bk)bk.onclick=()=>history.back();
+  const rf=document.getElementById('rf');if(rf)rf.onclick=reload;
+  const q=document.getElementById('q');if(q)q.oninput=()=>{st.query=q.value.trim();render()};
+}
+function renderDetail(e){
+  const S=SECTIONS[e.section];
+  const wa=e.whatsapp?e.whatsapp.replace(/[^\d]/g,''):'';
+  let h=`<header><button class="ib" id="back" aria-label="رجوع">→</button><h1>${S.label}</h1></header><main>`;
+  h+=`<div class="hero" style="background:${S.tint}"><div class="i">${S.icon}</div><h3>${esc(e.title)}</h3>${e.description?`<p>${esc(e.description)}</p>`:''}</div>`;
+  if(e.location)h+=infoRow('📍','المكان',e.location);
+  if(e.driver)h+=infoRow('👤','السائق',e.driver);
+  if(e.route)h+=infoRow('🛣️','خط السير',e.route);
+  if(e.fare)h+=infoRow('💰','الأجرة',e.fare);
+  if(e.section!=='places'||e.phone)h+=infoRow('📞','رقم التواصل',e.phone||'هيتضاف بعد التحقق',!!e.phone);
+  if(e.phone)h+=`<a class="btn f" href="tel:${esc(e.phone.replace(/[^\d+]/g,''))}">📞 اتصل الآن</a><button class="btn o" id="cp">⧉ نسخ الرقم</button>`;
+  if(wa)h+=`<a class="btn o" href="https://wa.me/${wa}" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a>`;
+  h+='</main>';$.innerHTML=h;
+  document.getElementById('back').onclick=()=>history.back();
+  const cp=document.getElementById('cp');
+  if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(e.phone)}catch(_){const t=document.createElement('textarea');t.value=e.phone;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}toast('تم نسخ الرقم')}}
+render();reload();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
