@@ -76,3 +76,5 @@ nav button.on span{background:linear-gradient(135deg,var(--navy2),var(--navy))}
 .fbbtn{display:flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 18px;border-radius:23px;background:#1877F2;color:#fff;font:inherit;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer;box-shadow:0 4px 12px rgba(24,119,242,.3)}
 .fblink{display:flex;align-items:center;justify-content:center;gap:8px;background:#1877F2;color:#fff;border-radius:12px;padding:11px 12px;margin-top:8px;font-weight:700;font-size:14px;text-decoration:none}
 .fblink svg{flex:none}
+.walink{display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;border-radius:12px;padding:11px 12px;margin-top:8px;font-weight:700;font-size:14px;text-decoration:none}
+.walink svg{flex:none}
