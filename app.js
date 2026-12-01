@@ -104,10 +104,12 @@ const ALIASES={
   hours:['hours','المواعيد','ساعات العمل'],
   featured:['featured','مميز'],
   order:['order','الترتيب'],
+  image:['image','image_url','photo','img','صورة','الصورة','صوره','لوجو','logo'],
   section:['section','القسم']
 };
 // ====== أدوات ======
 const norm=s=>String(s||'').toLowerCase().trim().replace(/[أإآٱ]/g,'ا').replace(/[ىی]/g,'ي').replace(/ة/g,'ه').replace(/[ـ\u064B-\u065F]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const slug=s=>norm(s).replace(/[^\u0621-\u064Aa-z0-9\s-]/g,'').trim().replace(/[\s-]+/g,'-');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function parseCsv(t){const rows=[];let row=[],c='',q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
@@ -146,7 +148,7 @@ function entriesFromCsv(csv,def){
     const featured=String(cell(r,'featured')||'').toLowerCase()==='yes';
     const orderRaw=parseFloat(cell(r,'order'));
     const driver=cell(r,'driver');
-    out.push({section,title,description,location:cell(r,'location'),route,driver:driver===title?undefined:driver,fare:cell(r,'fare'),phone:cell(r,'phone'),whatsapp:cell(r,'whatsapp'),_f:featured,_o:isNaN(orderRaw)?null:orderRaw,_i:idx});
+    out.push({section,title,description,location:cell(r,'location'),route,driver:driver===title?undefined:driver,fare:cell(r,'fare'),phone:cell(r,'phone'),whatsapp:cell(r,'whatsapp'),image:cell(r,'image'),_f:featured,_o:isNaN(orderRaw)?null:orderRaw,_i:idx});
   });
   out.sort((a,b)=>{
     if(a._f!==b._f)return a._f?-1:1;
@@ -271,7 +273,8 @@ function renderDetail(e){
   const S=SECTIONS[e.section];
   const wa=e.whatsapp?e.whatsapp.replace(/[^\d]/g,''):'';
   let h=`<header><button class="ib" id="back" aria-label="رجوع">→</button><h1>${S.label}</h1></header><main>`;
-  h+=`<div class="hero" style="background:${S.tint}"><div class="i">${S.icon}</div><h3>${esc(e.title)}</h3>${e.description?`<p>${esc(e.description)}</p>`:''}</div>`;
+  const img=e.image||('img/'+e.section+'/'+slug(e.title)+'.jpg');
+  h+=`<div class="dhero" style="background:${S.tint}"><img src="${esc(img)}" alt="${esc(e.title)}" loading="lazy" onerror="this.closest('.dhero').classList.add('noimg');this.remove()"><div class="ov"></div><div class="ph">${S.icon}</div><div class="cap"><h3>${esc(e.title)}</h3>${e.description?`<p>${esc(e.description)}</p>`:''}</div></div>`;
   if(e.location)h+=infoRow('📍','المكان',e.location);
   if(e.driver)h+=infoRow('👤','السائق',e.driver);
   if(e.route)h+=infoRow('🛣️','خط السير',e.route);
